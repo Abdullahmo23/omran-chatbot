@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { createApp } = require('../server');
+const { createApp } = require('../lib/app');
 
 const TEST_VERIFY_TOKEN = 'test_verify_token_123';
 const TEST_APP_SECRET = 'test_app_secret_456';
