@@ -341,5 +341,10 @@ test('Existing web chat, web lead source, and /staff auth continue to work', asy
     const staffLeadsData = await staffLeadsRes.json();
     assert.equal(staffLeadsData.leads.length, 1);
     assert.equal(staffLeadsData.leads[0].source, 'web');
+
+    const privacyRes = await fetch(`${baseUrl}/privacy`);
+    assert.equal(privacyRes.status, 200);
+    const privacyHtml = await privacyRes.text();
+    assert.match(privacyHtml, /سياسة الخصوصية/);
   });
 });
