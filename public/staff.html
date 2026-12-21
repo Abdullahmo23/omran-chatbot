@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>شاشة الموظف — عُمران للتطوير العقاري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <div class="brand-mark" aria-hidden="true">ع</div>
+        <div class="brand-text">
+          <span class="brand-name">عُمران للتطوير العقاري</span>
+          <span class="brand-sub">لوحة متابعة طلبات العملاء</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/" class="btn btn-outline btn-sm">صفحة العميل</a>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-sm" hidden>تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login View -->
+    <section id="login-view" class="staff-login-wrap" hidden>
+      <div class="card">
+        <h1 style="font-size:1.3rem;color:var(--primary);margin-bottom:0.25rem;">دخول الموظفين</h1>
+        <p style="margin:0 0 1.25rem;color:var(--text-muted);font-size:0.88rem;">
+          سجّل دخولك عشان تتابع طلبات المتابعة والمعاينات الجديدة اللي وصلت من الشات.
+        </p>
+
+        <form id="login-form" novalidate>
+          <div class="form-field">
+            <label for="username">اسم المستخدم</label>
+            <input id="username" name="username" type="text" autocomplete="username" required dir="ltr" style="text-align:right;">
+          </div>
+          <div class="form-field">
+            <label for="password">كلمة المرور</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required dir="ltr" style="text-align:right;">
+          </div>
+
+          <div id="login-error" class="form-error" role="alert" hidden></div>
+
+          <button type="submit" id="login-submit" class="btn btn-primary" style="width:100%;margin-top:0.25rem;">
+            تسجيل الدخول
+          </button>
+        </form>
+
+        <p style="margin:1rem 0 0;font-size:0.8rem;color:var(--text-muted);text-align:center;">
+          بيانات الدخول التجريبية موثّقة في ملف <code>README.md</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" class="container" hidden>
+      <div class="staff-toolbar">
+        <div>
+          <h1 style="margin:0;font-size:1.4rem;">طلبات المتابعة</h1>
+          <p style="margin:0.15rem 0 0;font-size:0.88rem;color:var(--text-muted);">
+            مسجّل دخول باسم <strong id="staff-username"></strong> — يتم حفظ الطلبات على السيرفر وتستمر بعد إعادة التشغيل.
+          </p>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button type="button" id="refresh-btn" class="btn btn-outline btn-sm">تحديث القائمة</button>
+        </div>
+      </div>
+
+      <div class="staff-stats" aria-label="ملخص الطلبات">
+        <div class="stat-box">
+          <div class="stat-label">إجمالي الطلبات</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">طلبات جديدة</div>
+          <div class="stat-value" id="stat-new" style="color:var(--accent);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">تم التواصل</div>
+          <div class="stat-value" id="stat-contacted" style="color:var(--success);">0</div>
+        </div>
+      </div>
+
+      <div id="dashboard-error" class="form-error" role="alert" hidden></div>
+
+      <div id="leads-container" class="leads-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script src="/staff.js"></script>
+</body>
+</html>

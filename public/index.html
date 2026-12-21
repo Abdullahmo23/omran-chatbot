@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>عُمران للتطوير العقاري — المساعد العقاري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="الصفحة الرئيسية لعُمران للتطوير العقاري">
+        <div class="brand-mark" aria-hidden="true">ع</div>
+        <div class="brand-text">
+          <span class="brand-name" id="company-name">عُمران للتطوير العقاري</span>
+          <span class="brand-sub">خدمة العملاء العقارية</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/staff" class="btn btn-ghost">شاشة الموظف</a>
+        <button type="button" id="header-followup-btn" class="btn btn-primary">طلب متابعة</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="disclaimer-bar" id="disclaimer-bar" role="note">
+    تنبيه: دي نسخة ديمو تجريبية، وكل بيانات الشركة والمشاريع والأسعار افتراضية لأغراض العرض فقط.
+  </div>
+
+  <main class="container">
+    <div class="hero-intro">
+      <h1>أهلاً بيك في مساعد عُمران العقاري</h1>
+      <p id="company-tagline">اسألنا عن مشاريعنا، الأسعار، المساحات، المقدم، أو اطلب متابعة من فريق المبيعات.</p>
+    </div>
+
+    <div class="mobile-tabs" role="tablist" aria-label="التبديل بين المحادثة والمشاريع">
+      <button type="button" role="tab" id="tab-chat" class="mobile-tab is-active" aria-selected="true" aria-controls="panel-chat">
+        المحادثة
+      </button>
+      <button type="button" role="tab" id="tab-projects" class="mobile-tab" aria-selected="false" aria-controls="panel-projects">
+        المشاريع <span class="tab-count" id="projects-count">٢</span>
+      </button>
+    </div>
+
+    <div class="workspace-grid" data-mobile-view="chat">
+      <section id="panel-projects" class="projects-column" aria-label="مشاريعنا الحالية">
+        <p class="section-label">المشاريع المتاحة في الديمو</p>
+        <div id="projects-container"></div>
+      </section>
+
+      <section id="panel-chat" class="chat-panel" aria-label="المحادثة مع مساعد عُمران">
+        <div class="chat-header">
+          <div class="chat-agent-info">
+            <div class="chat-avatar" aria-hidden="true">ع</div>
+            <div>
+              <p class="chat-title">مساعد عُمران الذكي</p>
+              <div class="chat-status">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>متاح للرد الفوري</span>
+              </div>
+            </div>
+          </div>
+          <span id="context-pill" class="context-pill" hidden></span>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+        <div id="suggestions-bar" class="suggestions-bar" aria-label="اقتراحات أسئلة سريعة"></div>
+
+        <form id="chat-form" class="chat-composer" autocomplete="off">
+          <label for="chat-input" class="sr-only">اكتب سؤالك هنا</label>
+          <input
+            type="text"
+            id="chat-input"
+            name="message"
+            placeholder="اكتب سؤالك (مثال: فين روابي زايد؟ أو معايا ٥ مليون)"
+            required
+          >
+          <button type="button" id="composer-followup-btn" class="btn btn-outline btn-sm" title="طلب متابعة من موظف">متابعة</button>
+          <button type="submit" id="chat-send-btn" class="btn btn-primary">إرسال</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
