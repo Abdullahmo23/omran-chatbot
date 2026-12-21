@@ -72,6 +72,8 @@
     els.leadsContainer.innerHTML = '';
     for (const lead of leads) {
       const isContacted = lead.status === 'contacted';
+      const isWhatsApp = lead.source === 'whatsapp';
+      const sourceLabel = isWhatsApp ? 'واتساب' : 'الموقع';
       const card = document.createElement('article');
       card.className = `lead-card ${isContacted ? 'is-contacted' : 'is-new'}`;
       card.innerHTML = `
@@ -80,12 +82,16 @@
             <h2 class="lead-name">${escapeHtml(lead.name)}</h2>
             <a class="lead-phone" href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a>
           </div>
-          <span class="status-badge ${isContacted ? 'contacted' : 'new'}">
-            ${isContacted ? 'تم التواصل' : 'طلب جديد'}
-          </span>
+          <div class="lead-badges">
+            <span class="source-badge ${isWhatsApp ? 'whatsapp' : 'web'}">${sourceLabel}</span>
+            <span class="status-badge ${isContacted ? 'contacted' : 'new'}">
+              ${isContacted ? 'تم التواصل' : 'طلب جديد'}
+            </span>
+          </div>
         </div>
 
         <div class="lead-meta-row">
+          <span><strong>المصدر:</strong> ${sourceLabel}</span>
           <span><strong>المشروع:</strong> ${escapeHtml(lead.projectName || 'غير محدد')}</span>
           <span><strong>وقت الإرسال:</strong> ${escapeHtml(formatDateTime(lead.createdAt))}</span>
           <span><strong>الموافقة على التواصل:</strong> ${lead.consent ? 'موافق' : 'غير محدد'}</span>

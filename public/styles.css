@@ -856,6 +856,33 @@ textarea:focus-visible {
   margin-bottom: 0.75rem;
 }
 
+.lead-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.source-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.source-badge.whatsapp {
+  background: #e7f8ee;
+  color: #16794f;
+  border: 1px solid #b8e8cc;
+}
+
+.source-badge.web {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
 .status-badge {
   font-size: 0.76rem;
   font-weight: 700;

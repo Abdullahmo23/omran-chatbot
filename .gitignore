@@ -1,0 +1,13 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Runtime WhatsApp state & temp files
+data/wa-dedup.json
+data/wa-sessions.json
+data/*.tmp
+*.log
+
+# Node dependencies (if any are added later)
+node_modules/
