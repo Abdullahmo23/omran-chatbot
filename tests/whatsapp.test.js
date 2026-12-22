@@ -23,8 +23,19 @@ function makeTextWebhook({
   from = '201000000001',
   profileName = 'أحمد علي',
   messageId = `wamid.${crypto.randomUUID()}`,
-  text = 'مرحبا'
+  text = 'مرحبا',
+  timestamp = String(Math.floor(Date.now() / 1000)),
+  type = 'text'
 }) {
+  const message = {
+    from,
+    id: messageId,
+    timestamp: String(timestamp),
+    type
+  };
+  if (type === 'text') {
+    message.text = { body: text };
+  }
   return {
     object: 'whatsapp_business_account',
     entry: [
@@ -45,15 +56,7 @@ function makeTextWebhook({
                   wa_id: from
                 }
               ],
-              messages: [
-                {
-                  from,
-                  id: messageId,
-                  timestamp: String(Math.floor(Date.now() / 1000)),
-                  text: { body: text },
-                  type: 'text'
-                }
-              ]
+              messages: [message]
             }
           }
         ]
@@ -346,5 +349,43 @@ test('Existing web chat, web lead source, and /staff auth continue to work', asy
     assert.equal(privacyRes.status, 200);
     const privacyHtml = await privacyRes.text();
     assert.match(privacyHtml, /سياسة الخصوصية/);
+  });
+});
+
+test('Stale delayed webhook retries and silent event types do not trigger replies', async () => {
+  await withTestApp(async ({ app, sentMessages, postSignedWebhook }) => {
+    const tenMinutesAgo = Math.floor(Date.now() / 1000) - 600;
+    const staleRes = await postSignedWebhook(
+      makeTextWebhook({
+        messageId: 'wamid.stale.001',
+        text: 'قارن بين المشروعين',
+        timestamp: tenMinutesAgo
+      })
+    );
+    assert.equal(staleRes.status, 200);
+    assert.equal(sentMessages.length, 0);
+    assert.equal(app.waHandler.hasProcessed('wamid.stale.001'), true);
+
+    for (const silentType of ['reaction', 'system', 'unsupported', 'request_welcome']) {
+      const res = await postSignedWebhook(
+        makeTextWebhook({
+          messageId: `wamid.silent.${silentType}`,
+          type: silentType
+        })
+      );
+      assert.equal(res.status, 200);
+    }
+    assert.equal(sentMessages.length, 0);
+
+    // Fresh message still gets a normal reply
+    const freshRes = await postSignedWebhook(
+      makeTextWebhook({
+        messageId: 'wamid.fresh.001',
+        text: 'فين روابي زايد؟'
+      })
+    );
+    assert.equal(freshRes.status, 200);
+    assert.equal(sentMessages.length, 1);
+    assert.match(sentMessages[0].text, /الشيخ زايد/);
   });
 });
