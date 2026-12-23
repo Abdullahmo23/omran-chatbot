@@ -1,15 +1,50 @@
 (() => {
   'use strict';
 
+  const slugMatch = window.location.pathname.match(/^\/c\/([a-zA-Z0-9-]+)\/?$/);
+  const companySlug = slugMatch ? slugMatch[1].toLowerCase() : 'omran';
+  const apiBase = slugMatch ? `/api/c/${encodeURIComponent(companySlug)}` : '/api';
+
+  function getOrCreateSessionId() {
+    const key = `omran_chat_sid_${companySlug}`;
+    try {
+      let existing = window.sessionStorage.getItem(key);
+      if (!existing) {
+        existing = (window.crypto && window.crypto.randomUUID)
+          ? window.crypto.randomUUID()
+          : `sid_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+        window.sessionStorage.setItem(key, existing);
+      }
+      return existing;
+    } catch {
+      return `sid_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+    }
+  }
+
   const state = {
     data: null,
+    companySlug,
+    sessionId: getOrCreateSessionId(),
     lastProjectId: null,
     lastUserQuestion: '',
     history: [], // { role: 'user' | 'bot', text: string, time: string }
     activeFormEl: null
   };
 
+  function getCompanyShortName() {
+    return state.data?.company?.shortName || state.data?.company?.name || 'عُمران';
+  }
+
+  function getCompanyName() {
+    return state.data?.company?.name || 'عُمران للتطوير العقاري';
+  }
+
   const els = {
+    brandLink: document.getElementById('brand-link'),
+    brandMark: document.getElementById('brand-mark'),
+    heroTitle: document.getElementById('hero-title'),
+    chatAvatar: document.getElementById('chat-avatar'),
+    chatTitle: document.getElementById('chat-title'),
     companyName: document.getElementById('company-name'),
     companyTagline: document.getElementById('company-tagline'),
     disclaimerBar: document.getElementById('disclaimer-bar'),
@@ -175,7 +210,7 @@
 
     const meta = document.createElement('div');
     meta.className = 'msg-meta';
-    meta.textContent = `${role === 'user' ? 'أنت' : 'مساعد عُمران'} • ${time}`;
+    meta.textContent = `${role === 'user' ? 'أنت' : `مساعد ${getCompanyShortName()}`} • ${time}`;
 
     row.appendChild(bubble);
     row.appendChild(meta);
@@ -247,7 +282,7 @@
 
       <label class="checkbox-field" for="${formId}-consent">
         <input id="${formId}-consent" name="consent" type="checkbox" required>
-        <span>أوافق على تواصل فريق عُمران للتطوير العقاري معايا على الرقم ده بخصوص استفساري.</span>
+        <span>أوافق على تواصل فريق ${escapeHtml(getCompanyName())} معايا على الرقم ده بخصوص استفساري.</span>
       </label>
 
       <div class="form-error" role="alert" hidden></div>
@@ -310,14 +345,15 @@
         projectId,
         projectName: projectObj ? projectObj.name : 'غير محدد',
         lastQuestion: state.lastUserQuestion || 'طلب متابعة مباشر',
-        summary: buildConversationSummary()
+        summary: buildConversationSummary(),
+        sessionId: state.sessionId
       };
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'جاري الحفظ...';
 
       try {
-        const res = await fetch('/api/leads', {
+        const res = await fetch(`${apiBase}/leads`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -358,7 +394,7 @@
     row.className = 'msg-row is-bot';
     row.innerHTML = `
       <div class="msg-bubble typing-bubble">
-        <span class="typing-label">مساعد عُمران بيكتب</span>
+        <span class="typing-label">مساعد ${escapeHtml(getCompanyShortName())} بيكتب</span>
         <span class="typing-dots" aria-hidden="true">
           <span class="typing-dot"></span>
           <span class="typing-dot"></span>
@@ -433,12 +469,13 @@
     const typingStarted = performance.now();
 
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch(`${apiBase}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: text,
-          lastProjectId: state.lastProjectId
+          lastProjectId: state.lastProjectId,
+          sessionId: state.sessionId
         })
       });
       const data = await res.json();
@@ -478,13 +515,30 @@
 
   async function init() {
     try {
-      const res = await fetch('/api/data');
+      const res = await fetch(`${apiBase}/data`);
+      if (!res.ok) {
+        throw new Error('الشركة غير موجودة');
+      }
       state.data = await res.json();
 
       const company = state.data.company || {};
-      if (company.name) els.companyName.textContent = company.name;
+      const badgeLetter = company.badgeLetter || (company.shortName || company.name || 'ع').slice(0, 1);
+      const shortName = company.shortName || company.name || 'عُمران';
+      if (company.name) {
+        els.companyName.textContent = company.name;
+        document.title = `${company.name} — المساعد العقاري`;
+      }
+      if (els.brandLink) els.brandLink.href = slugMatch ? `/c/${encodeURIComponent(companySlug)}` : '/';
+      if (els.brandMark) els.brandMark.textContent = badgeLetter;
+      if (els.chatAvatar) els.chatAvatar.textContent = badgeLetter;
+      if (els.chatTitle) els.chatTitle.textContent = `مساعد ${shortName} الذكي`;
+      if (els.heroTitle) els.heroTitle.textContent = `أهلاً بيك في مساعد ${shortName} العقاري`;
       if (company.tagline) els.companyTagline.textContent = company.tagline;
       if (company.disclaimer) els.disclaimerBar.textContent = company.disclaimer;
+      const firstProj = state.data.projects?.[0];
+      if (firstProj && els.chatInput) {
+        els.chatInput.placeholder = `اكتب سؤالك (مثال: فين ${firstProj.name}؟)`;
+      }
 
       renderProjects();
       renderSuggestions();
@@ -495,7 +549,7 @@
 
       appendMessage(
         'bot',
-        company.welcomeMessage || 'أهلاً بيك في عُمران للتطوير العقاري! تحب تسأل عن إيه؟'
+        company.welcomeMessage || `أهلاً بيك في ${getCompanyName()}! تحب تسأل عن إيه؟`
       );
     } catch {
       appendMessage('bot', 'تعذّر تحميل بيانات المشاريع حالياً. من فضلك حدّث الصفحة.');

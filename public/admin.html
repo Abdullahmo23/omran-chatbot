@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>إدارة الشركات — منصة المساعد العقاري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/admin">
+        <div class="brand-mark" aria-hidden="true">م</div>
+        <div class="brand-text">
+          <span class="brand-name">إدارة منصة المساعد العقاري</span>
+          <span class="brand-sub">إضافة الشركات وربط أرقام واتساب وحسابات الموظفين</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a href="/staff" class="btn btn-outline btn-sm">شاشة الموظف</a>
+        <a href="/" class="btn btn-outline btn-sm">عُمران</a>
+        <button type="button" id="admin-logout-btn" class="btn btn-ghost btn-sm" hidden>خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="admin-login-view" class="staff-login-wrap" hidden>
+      <div class="card">
+        <h1 style="font-size:1.25rem;color:var(--primary);margin-bottom:0.25rem;">دخول مدير المنصة</h1>
+        <p style="margin:0 0 1rem;color:var(--text-muted);font-size:0.86rem;">
+          إضافة الشركات وربط أرقام أعمال واتساب متاح لمدير المنصة فقط.
+        </p>
+        <form id="admin-login-form" novalidate>
+          <div class="form-field">
+            <label for="admin-username">اسم المستخدم</label>
+            <input id="admin-username" name="username" type="text" required dir="ltr" style="text-align:right;">
+          </div>
+          <div class="form-field">
+            <label for="admin-password">كلمة المرور</label>
+            <input id="admin-password" name="password" type="password" required dir="ltr" style="text-align:right;">
+          </div>
+          <div id="admin-login-error" class="form-error" role="alert" hidden></div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="admin-dashboard-view" class="container" hidden>
+      <div class="staff-toolbar">
+        <div>
+          <h1 style="margin:0;font-size:1.35rem;">الشركات المسجّلة على المنصة</h1>
+          <p style="margin:0.15rem 0 0;font-size:0.86rem;color:var(--text-muted);">
+            مفاتيح وصول Meta تُحفظ في متغيرات البيئة على السيرفر فقط — يُخزَّن هنا اسم المتغير ومعرّف الرقم فقط.
+          </p>
+        </div>
+        <button type="button" id="admin-refresh-btn" class="btn btn-outline btn-sm">تحديث</button>
+      </div>
+
+      <div id="admin-error" class="form-error" role="alert" hidden></div>
+      <div id="admin-ok" class="inline-confirm-card" style="margin-bottom:1rem;max-width:none;" hidden></div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h2 style="font-size:1.05rem;margin-bottom:0.75rem;">إضافة شركة جديدة</h2>
+        <form id="add-company-form" class="compact-grid-form">
+          <div class="form-field">
+            <label for="c-name">اسم الشركة *</label>
+            <input id="c-name" name="name" type="text" required placeholder="مثال: مدار للتطوير العقاري">
+          </div>
+          <div class="form-field">
+            <label for="c-slug">الرابط المختصر (slug) *</label>
+            <input id="c-slug" name="slug" type="text" required dir="ltr" placeholder="madar">
+          </div>
+          <div class="form-field">
+            <label for="c-short">الاسم المختصر</label>
+            <input id="c-short" name="shortName" type="text" placeholder="مدار">
+          </div>
+          <div class="form-field">
+            <label for="c-phone-id">معرّف رقم أعمال واتساب (اختياري)</label>
+            <input id="c-phone-id" name="whatsappPhoneNumberId" type="text" dir="ltr" placeholder="phone_number_id">
+          </div>
+          <div class="form-field">
+            <label for="c-token-env">اسم متغير التوكن في البيئة (اختياري)</label>
+            <input id="c-token-env" name="whatsappAccessTokenEnv" type="text" dir="ltr" placeholder="WHATSAPP_ACCESS_TOKEN_MADAR">
+          </div>
+          <div class="form-field" style="grid-column:1 / -1;">
+            <label for="c-tagline">وصف قصير</label>
+            <input id="c-tagline" name="tagline" type="text" placeholder="مساعدك العقاري الفوري للاستفسار عن مشاريعنا">
+          </div>
+          <div style="grid-column:1 / -1;">
+            <button type="submit" class="btn btn-primary btn-sm">إنشاء الشركة</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="companies-list" class="leads-list"></div>
+    </section>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

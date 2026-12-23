@@ -3,7 +3,8 @@
 .env.*
 !.env.example
 
-# Runtime WhatsApp state & temp files
+# Runtime local DB, WhatsApp state & temp files
+data/platform-db.json
 data/wa-dedup.json
 data/wa-sessions.json
 data/*.tmp

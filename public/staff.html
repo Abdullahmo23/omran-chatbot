@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>شاشة الموظف — عُمران للتطوير العقاري</title>
+  <title>شاشة الموظف — منصة المساعد العقاري</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -12,15 +12,16 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/">
-        <div class="brand-mark" aria-hidden="true">ع</div>
+      <a class="brand" href="/" id="staff-home-link">
+        <div class="brand-mark" id="staff-brand-mark" aria-hidden="true">ع</div>
         <div class="brand-text">
-          <span class="brand-name">عُمران للتطوير العقاري</span>
-          <span class="brand-sub">لوحة متابعة طلبات العملاء</span>
+          <span class="brand-name" id="staff-brand-name">منصة المساعد العقاري</span>
+          <span class="brand-sub" id="staff-brand-sub">لوحة متابعة طلبات العملاء</span>
         </div>
       </a>
       <div class="header-actions">
-        <a href="/" class="btn btn-outline btn-sm">صفحة العميل</a>
+        <a href="/admin" id="admin-link" class="btn btn-outline btn-sm" hidden>إدارة الشركات</a>
+        <a href="/" id="customer-link" class="btn btn-outline btn-sm">صفحة العميل</a>
         <button type="button" id="logout-btn" class="btn btn-ghost btn-sm" hidden>تسجيل الخروج</button>
       </div>
     </div>
@@ -32,7 +33,7 @@
       <div class="card">
         <h1 style="font-size:1.3rem;color:var(--primary);margin-bottom:0.25rem;">دخول الموظفين</h1>
         <p style="margin:0 0 1.25rem;color:var(--text-muted);font-size:0.88rem;">
-          سجّل دخولك عشان تتابع طلبات المتابعة والمعاينات الجديدة اللي وصلت من الشات.
+          سجّل دخولك بحساب شركتك عشان تتابع طلبات المتابعة والمحادثات والمشاريع الخاصة بيها فقط.
         </p>
 
         <form id="login-form" novalidate>
@@ -53,7 +54,7 @@
         </form>
 
         <p style="margin:1rem 0 0;font-size:0.8rem;color:var(--text-muted);text-align:center;">
-          بيانات الدخول التجريبية موثّقة في ملف <code>README.md</code>.
+          بيانات الدخول التجريبية للشركات موثّقة في ملف <code>README.md</code>.
         </p>
       </div>
     </section>
@@ -62,34 +63,100 @@
     <section id="dashboard-view" class="container" hidden>
       <div class="staff-toolbar">
         <div>
-          <h1 style="margin:0;font-size:1.4rem;">طلبات المتابعة</h1>
+          <h1 style="margin:0;font-size:1.4rem;" id="dashboard-title">لوحة الشركة</h1>
           <p style="margin:0.15rem 0 0;font-size:0.88rem;color:var(--text-muted);">
-            مسجّل دخول باسم <strong id="staff-username"></strong> — يتم حفظ الطلبات على السيرفر وتستمر بعد إعادة التشغيل.
+            مسجّل دخول باسم <strong id="staff-username"></strong> — <strong id="staff-company-name"></strong>
           </p>
         </div>
-        <div style="display:flex;gap:0.5rem;align-items:center;">
-          <button type="button" id="refresh-btn" class="btn btn-outline btn-sm">تحديث القائمة</button>
+        <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+          <button type="button" id="refresh-btn" class="btn btn-outline btn-sm">تحديث البيانات</button>
         </div>
       </div>
 
-      <div class="staff-stats" aria-label="ملخص الطلبات">
-        <div class="stat-box">
-          <div class="stat-label">إجمالي الطلبات</div>
-          <div class="stat-value" id="stat-total">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">طلبات جديدة</div>
-          <div class="stat-value" id="stat-new" style="color:var(--accent);">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">تم التواصل</div>
-          <div class="stat-value" id="stat-contacted" style="color:var(--success);">0</div>
-        </div>
+      <div class="dashboard-tabs" role="tablist" aria-label="أقسام لوحة الموظف">
+        <button type="button" class="dash-tab is-active" data-tab="leads">طلبات المتابعة</button>
+        <button type="button" class="dash-tab" data-tab="conversations">المحادثات</button>
+        <button type="button" class="dash-tab" data-tab="projects">المشاريع والأسعار</button>
       </div>
 
       <div id="dashboard-error" class="form-error" role="alert" hidden></div>
 
-      <div id="leads-container" class="leads-list" aria-live="polite"></div>
+      <!-- Leads Panel -->
+      <div id="tab-panel-leads">
+        <div class="staff-stats" aria-label="ملخص الطلبات">
+          <div class="stat-box">
+            <div class="stat-label">إجمالي الطلبات</div>
+            <div class="stat-value" id="stat-total">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">طلبات جديدة</div>
+            <div class="stat-value" id="stat-new" style="color:var(--accent);">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">تم التواصل</div>
+            <div class="stat-value" id="stat-contacted" style="color:var(--success);">0</div>
+          </div>
+        </div>
+        <div id="leads-container" class="leads-list" aria-live="polite"></div>
+      </div>
+
+      <!-- Conversations Panel -->
+      <div id="tab-panel-conversations" hidden>
+        <div id="conversations-container" class="leads-list" aria-live="polite"></div>
+      </div>
+
+      <!-- Projects Panel -->
+      <div id="tab-panel-projects" hidden>
+        <div class="card" style="margin-bottom:1rem;">
+          <h2 style="font-size:1.05rem;margin-bottom:0.75rem;">إضافة مشروع جديد للشركة</h2>
+          <form id="project-form" class="compact-grid-form">
+            <div class="form-field">
+              <label for="proj-name">اسم المشروع *</label>
+              <input id="proj-name" name="name" type="text" required placeholder="مثال: بارك ريزيدنس">
+            </div>
+            <div class="form-field">
+              <label for="proj-location">الموقع *</label>
+              <input id="proj-location" name="location" type="text" required placeholder="مثال: العاصمة الإدارية">
+            </div>
+            <div class="form-field">
+              <label for="proj-units">نوع الوحدات</label>
+              <input id="proj-units" name="unitTypes" type="text" placeholder="مثال: شقق ودوبلكس">
+            </div>
+            <div class="form-field">
+              <label for="proj-area-min">أقل مساحة (م²)</label>
+              <input id="proj-area-min" name="areaMin" type="number" required min="20" value="100">
+            </div>
+            <div class="form-field">
+              <label for="proj-area-max">أكبر مساحة (م²)</label>
+              <input id="proj-area-max" name="areaMax" type="number" required min="20" value="180">
+            </div>
+            <div class="form-field">
+              <label for="proj-price">سعر البداية (مليون)</label>
+              <input id="proj-price" name="startingPriceMillion" type="number" step="0.1" required min="0.5" value="4.5">
+            </div>
+            <div class="form-field">
+              <label for="proj-down">نسبة المقدم (%)</label>
+              <input id="proj-down" name="downPaymentPercent" type="number" required min="0" max="100" value="10">
+            </div>
+            <div class="form-field">
+              <label for="proj-years">سنوات التقسيط</label>
+              <input id="proj-years" name="installmentYears" type="number" required min="0" max="30" value="8">
+            </div>
+            <div class="form-field">
+              <label for="proj-delivery">موعد التسليم</label>
+              <input id="proj-delivery" name="delivery" type="text" placeholder="مثال: الربع الرابع من ٢٠٢٩">
+            </div>
+            <div class="form-field">
+              <label for="proj-keywords">كلمات بحث (بفاصلة)</label>
+              <input id="proj-keywords" name="keywords" type="text" placeholder="مثال: بارك, العاصمة, شقق">
+            </div>
+            <div style="grid-column:1 / -1;">
+              <button type="submit" class="btn btn-primary btn-sm">حفظ المشروع</button>
+            </div>
+          </form>
+        </div>
+        <div id="staff-projects-container" class="leads-list" aria-live="polite"></div>
+      </div>
     </section>
   </main>
 
